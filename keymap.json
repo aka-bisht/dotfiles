@@ -17,9 +17,10 @@
       "alt-shift-m": "vim::MaximizePane",
       "alt-shift-j": "vim::ResizePaneDown",
       // good to have
-      "alt-c": "workspace::NewCenterTerminal",
       "space c": "workspace::ToggleCenteredLayout",
+      "alt-c": "workspace::NewCenterTerminal",
       "alt-/": "agent::NewTerminalThread",
+      "ctrl-shift-a": "workspace::AddFolderToProject",
       // vim pane movement
       "alt-n h": "workspace::ActivatePaneLeft",
       "alt-n k": "workspace::ActivatePaneUp",
