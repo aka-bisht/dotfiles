@@ -39,18 +39,11 @@ ZSH_HIGHLIGHT_STYLES[precommand]='fg=green'
 # zsh-autosuggestions
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-# this loads nvm
-export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-
 # zed
 export PATH=$HOME/.local/bin:$PATH
 
 # zoxide
 eval "$(zoxide init zsh)"
-
-# golang
-export PATH=$PATH:/usr/local/go/bin
 
 # zed resue window
 zed() {
@@ -61,3 +54,6 @@ zed() {
 zedn() {
    command zed -n "$@"
 }
+
+# mise
+eval "$(/usr/bin/mise activate zsh)"
