@@ -1,0 +1,56 @@
+# General options
+option auto-lsp true
+option metrics false
+
+
+# Go - gopls
+lsp add go --command mise \
+  --args x \
+  --args go:golang.org/x/tools/gopls \
+  --args -- \
+  --args gopls \
+  --filetypes go \
+  --filetypes gomod \
+  --root-markers go.mod
+
+
+# Python - Basedpyright
+lsp add py-basedpyright --command mise \
+  --args x \
+  --args npm:basedpyright \
+  --args -- \
+  --args basedpyright-langserver \
+  --args --stdio \
+  --filetypes py \
+  --filetypes pyi \
+  --root-markers pyproject.toml \
+  --root-markers pyrightconfig.json
+
+
+# Python - Ruff
+lsp add py-ruff --command mise \
+  --args x \
+  --args ruff \
+  --args -- \
+  --args ruff \
+  --args server \
+  --filetypes py \
+  --filetypes pyi \
+  --root-markers pyproject.toml \
+  --root-markers ruff.toml \
+  --root-markers .ruff.toml
+
+
+# JavaScript / TypeScript - vtsls
+lsp add typescript --command mise \
+  --args x \
+  --args npm:@vtsls/language-server \
+  --args -- \
+  --args vtsls \
+  --args --stdio \
+  --filetypes js \
+  --filetypes jsx \
+  --filetypes ts \
+  --filetypes tsx \
+  --root-markers package.json \
+  --root-markers tsconfig.json
