@@ -1,0 +1,32 @@
+inherits = "mellow"
+
+# background
+"ui.background" = { bg = "#161617" }
+"ui.popup" = { bg = "#161617" }
+"ui.popup.info" = { bg = "#161617" }
+"ui.menu" = { fg = "#c9c7cd", bg = "#161617" }
+"ui.menu.selected" = { fg = "#c9c7cd", bg = "#27272a" }
+"ui.menu.scroll" = { fg = "#57575f", bg = "#161617" }
+"ui.help" = { fg = "#c9c7cd", bg = "#161617" }
+"ui.picker.header" = { fg = "#c9c7cd", bg = "#161617" }
+"ui.window" = { fg = "#27272a" }
+
+# cursor
+"ui.cursor" = { fg = "#161617", bg = "#c9c7cd" }
+"ui.cursor.primary" = { fg = "#161617", bg = "#c9c7cd" }
+"ui.cursor.match" = { fg = "#c9c7cd", bg = "#353539" }
+
+# selection
+"ui.selection" = { bg = "#27272a" }
+"ui.selection.primary" = { bg = "#353539" }
+
+# active line
+"ui.cursorline.primary" = { bg = "#1b1b1d" }
+
+# syntax
+"attribute" = { fg = "blue" }
+"keyword.control.conditional" = { fg = "blue" }
+"namespace" = { fg = "cyan" }
+"comment" = { fg = "gray05" }
+"markup.italic" = {}
+"markup.link.text" = { fg = "blue" }

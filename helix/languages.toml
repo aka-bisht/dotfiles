@@ -1,0 +1,36 @@
+[language-server.basedpyright]
+command = "basedpyright-langserver"
+args = ["--stdio"]
+
+[[language]]
+name = "python"
+language-servers = ["basedpyright", "ruff"]
+auto-format = true
+
+[language-server.vtsls]
+command = "vtsls"
+args = ["--stdio"]
+
+[[language]]
+name = "typescript"
+language-servers = ["vtsls"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path", "file.ts"] }
+auto-format = true
+
+[[language]]
+name = "tsx"
+language-servers = ["vtsls"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path", "file.tsx"] }
+auto-format = true
+
+[[language]]
+name = "javascript"
+language-servers = ["vtsls"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path", "file.js"] }
+auto-format = true
+
+[[language]]
+name = "jsx"
+language-servers = ["vtsls"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path", "file.jsx"] }
+auto-format = true
