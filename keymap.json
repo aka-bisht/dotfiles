@@ -34,7 +34,7 @@
     }
   },
   {
-    "context": "!menu && vim_mode != normal",
+    "context": "!menu && vim_mode != normal && vim_mode != helix_normal",
     "bindings": {
       // vim must have
       "alt-j": "vim::NormalBefore"
