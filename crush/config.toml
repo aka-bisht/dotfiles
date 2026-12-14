@@ -1,7 +1,7 @@
 [tools]
 go = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
-node = "latest"
+node = "lts"
 "npm:@vtsls/language-server" = "latest"
 "npm:basedpyright" = "latest"
 "npm:typescript" = "latest"
