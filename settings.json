@@ -105,6 +105,5 @@
     "delay_ms": 1000,
   },
   "inline_code_actions": false,
-  "code_lens": "on",
-  "helix_mode": true
+  "code_lens": "on"
 }
