@@ -1,0 +1,12 @@
+[tools]
+go = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+node = "lts"
+"npm:@vtsls/language-server" = "latest"
+"npm:basedpyright" = "latest"
+"npm:typescript" = "latest"
+ruff = "latest"
+biome = "latest"
+
+[settings]
+activate_shims = false
