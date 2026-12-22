@@ -57,6 +57,3 @@ zedn() {
 
 # mise
 eval "$(/usr/bin/mise activate zsh)"
-
-# helix
-hx() { mise x -- command hx "$@"; }

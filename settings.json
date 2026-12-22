@@ -1,12 +1,12 @@
 // Zed settings
 
 {
-  "debugger":{
-  "default_height": 420
-},
   "centered_layout": {
     "left_padding": 0.20,
     "right_padding": 0.20,
+  },
+  "debugger":{
+  "default_height": 420
   },
   "agent_servers": {
     "opencode": {

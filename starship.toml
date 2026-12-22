@@ -3,7 +3,10 @@ $username\
 $directory\
 $git_branch\
 $git_status\
-$fill\
+$line_break\
+$character"""
+
+right_format = """
 $python\
 $cpp\
 $elixir\
@@ -26,9 +29,7 @@ $docker_context\
 $kubernetes\
 $helm\
 $terraform\
-$jobs\
-$line_break\
-$character"""
+$jobs"""
 
 add_newline = true
 palette = 'nord'
@@ -52,9 +53,6 @@ truncate_to_repo = false
 
 [git_status]
 deleted = ''
-
-[fill]
-symbol = ' '
 
 [python]
 symbol = ' '
