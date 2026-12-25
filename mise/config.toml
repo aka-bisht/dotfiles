@@ -6,7 +6,6 @@ node = "lts"
 "npm:basedpyright" = "latest"
 "npm:typescript" = "latest"
 ruff = "latest"
-biome = "latest"
 
 [settings]
 activate_shims = false
