@@ -1,9 +1,9 @@
 cursor-style-blink = true
-font-family = "JetBrainsMonoNL Nerd Font"
 theme = Mellow
+shell-integration-features = no-cursor
 window-theme = ghostty
 keybind = ctrl+shift+j=unbind
 cursor-style = block
+font-family = "JetBrainsMonoNL Nerd Font"
 font-size = 13
-shell-integration-features = no-cursor
 window-padding-balance = true
