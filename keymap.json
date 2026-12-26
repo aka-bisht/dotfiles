@@ -1,22 +1,35 @@
 // Zed keymap
 
-// Zed keymap
-
 [
   {
-    "context": "VimControl && !menu",
+    "context": "Workspace",
     "bindings": {
-      // buffer & dock navigation
-      "shift-l": "pane::ActivateNextItem",
-      "shift-h": "pane::ActivatePreviousItem",
-      "alt-k": "pane::CloseActiveItem",
-      "alt-e": "workspace::ToggleLeftDock",
-
-      // pane movement
+      // pane movement (works across editors, terminals, and docks)
       "ctrl-h": "workspace::ActivatePaneLeft",
       "ctrl-j": "workspace::ActivatePaneDown",
       "ctrl-k": "workspace::ActivatePaneUp",
       "ctrl-l": "workspace::ActivatePaneRight",
+
+      // workspace & dock toggles
+      "alt-e": "workspace::ToggleLeftDock",
+      "alt-c": "workspace::NewCenterTerminal",
+      "alt-/": "agent::NewTerminalThread",
+      "ctrl-shift-a": "workspace::AddFolderToProject"
+    }
+  },
+  {
+    "context": "vim_mode == normal && !menu",
+    "bindings": {
+      // keep H / L motions intact in visual & operator modes
+      "shift-l": "pane::ActivateNextItem",
+      "shift-h": "pane::ActivatePreviousItem"
+    }
+  },
+  {
+    "context": "VimControl && !menu",
+    "bindings": {
+      // buffer close
+      "alt-k": "pane::CloseActiveItem",
 
       // pane resizing
       "ctrl-shift-h": "vim::ResizePaneLeft",
@@ -24,13 +37,10 @@
       "ctrl-shift-k": "vim::ResizePaneUp",
       "ctrl-shift-l": "vim::ResizePaneRight",
       "space w =": "vim::ResetPaneSizes",
-      "space w m": "vim::MaximizePane",
+      "space w m": "workspace::ToggleEditorZoom",
 
-      // workspace & agent shortcuts
+      // workspace layout
       "space c": "workspace::ToggleCenteredLayout",
-      "alt-c": "workspace::NewCenterTerminal",
-      "alt-/": "agent::NewTerminalThread",
-      "ctrl-shift-a": "workspace::AddFolderToProject",
 
       // move split pane and tab swap
       "alt-n H": "pane::SplitAndMoveLeft",

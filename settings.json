@@ -7,7 +7,7 @@
   },
   "debugger":{
   "default_height": 420
-  },
+},
   "agent_servers": {
     "opencode": {
       "default_config_options": {
@@ -21,7 +21,7 @@
   "agent": {
     "default_model": {
       "provider": "openrouter",
-      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
       "enable_thinking": true,
       "effort": "high"
     },
@@ -105,5 +105,5 @@
     "delay_ms": 1000,
   },
   "inline_code_actions": false,
-  "code_lens": "on"
+  "code_lens": "on",
 }
