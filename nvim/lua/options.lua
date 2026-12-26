@@ -91,7 +91,6 @@ vim.diagnostic.config({
 -- ==========
 
 vim.o.laststatus = 3
-vim.o.showmode = false
 _G.statusline_icon = function()
 	local mini_icons = package.loaded["mini.icons"]
 	if not mini_icons then

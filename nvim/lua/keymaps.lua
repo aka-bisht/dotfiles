@@ -82,12 +82,7 @@ kmap("n", "<leader>hd", "<cmd>Gitsigns diffthis<CR>")
 kmap("n", "<leader>gs", "<cmd>FzfLua git_status<CR>")
 
 -- lazygit
-kmap("n", "<leader>gg", function()
-	if vim.env.TMUX then
-		vim.fn.system({ "tmux", "display-popup", "-E", "-w", "90%", "-h", "90%", "-d", vim.fn.getcwd(), "lazygit" })
-		return
-	end
-
+kmap("n", "<leader>gl", function()
 	local function get_float_opts()
 		local width = math.floor(vim.o.columns * 0.9)
 		local height = math.floor(vim.o.lines * 0.9)
