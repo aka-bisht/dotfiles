@@ -41,6 +41,6 @@ vim.lsp.enable({
 	"tailwindcss",
 	"jsonls",
 	"yamlls",
-	"taplo",
+	"tombi",
 	"bashls",
 })

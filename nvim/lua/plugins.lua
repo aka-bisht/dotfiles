@@ -112,7 +112,7 @@ require("conform").setup({
 		markdown = { "prettierd" },
 		sh = { "shfmt" },
 		bash = { "shfmt" },
-		toml = { "taplo" },
+		toml = { "tombi" },
 	},
 })
 
