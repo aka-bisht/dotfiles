@@ -47,7 +47,7 @@ vim.o.undofile = true
 vim.o.swapfile = false
 vim.o.autoread = true
 vim.o.updatetime = 250
-vim.o.timeoutlen = 500
+vim.o.timeoutlen = 1000
 
 -- ============
 -- fuzzy-finder
@@ -76,7 +76,12 @@ vim.o.completeopt = "menu,menuone,noselect,fuzzy"
 vim.o.autocomplete = true
 vim.o.pumheight = 10
 vim.diagnostic.config({
-	virtual_text = true,
+	virtual_text = {
+		current_line = true,
+		prefix = function(_, i)
+			return i == 1 and "● " or ""
+		end,
+	},
 	update_in_insert = true,
 	severity_sort = true,
 })
@@ -87,5 +92,18 @@ vim.diagnostic.config({
 
 vim.o.laststatus = 3
 vim.o.showmode = false
+_G.statusline_icon = function()
+	local mini_icons = package.loaded["mini.icons"]
+	if not mini_icons then
+		return ""
+	end
+	local name = vim.fn.expand("%:t")
+	if name == "" then
+		return ""
+	end
+	local icon = mini_icons.get("file", name)
+	return icon and (icon .. " ") or ""
+end
+
 vim.o.statusline =
-	" %f %m%r %{get(b:,'gitsigns_head','')!=''?'['.b:gitsigns_head.']':''} %= %y | %{%v:lua.vim.diagnostic.status()%} | %l:%c "
+	" %{v:lua.statusline_icon()}%f %m%r %{get(b:,'gitsigns_head','')!=''?'['.b:gitsigns_head.']':''} %= %y | %{%v:lua.vim.diagnostic.status()%} | %l:%c "
