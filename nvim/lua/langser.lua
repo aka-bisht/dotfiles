@@ -19,6 +19,16 @@ vim.lsp.config("lua_ls", {
 	},
 })
 
+vim.lsp.config("basedpyright", {
+	settings = {
+		basedpyright = {
+			analysis = {
+				ignore = { "*" },
+			},
+		},
+	},
+})
+
 vim.lsp.enable({
 	"lua_ls",
 	"gopls",

@@ -4,8 +4,8 @@ vim.g.maplocalleader = " "
 vim.cmd.packadd("nvim.undotree")
 vim.cmd.packadd("nvim.difftool")
 
-require("autocmd")
 require("options")
+require("autocmd")
 require("plugins")
 require("keymaps")
 require("langser")

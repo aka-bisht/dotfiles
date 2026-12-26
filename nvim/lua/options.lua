@@ -58,7 +58,7 @@ vim.o.wildmode = "longest:full,full"
 vim.o.wildoptions = "pum,fuzzy"
 
 vim.o.findfunc = function(cmdarg, _)
-	local cmd = { "fd", "--type", "f", "--color", "never", "--hidden", "--exclude", ".git" }
+	local cmd = { "fd", "--type", "f", "--color", "never", "--hidden", "--full-path", "--exclude", ".git" }
 	if cmdarg ~= "" then
 		table.insert(cmd, cmdarg)
 	end
