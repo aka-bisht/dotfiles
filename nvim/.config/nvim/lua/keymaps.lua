@@ -159,7 +159,7 @@ kmap("n", "<leader>gl", function()
 
 		vim.cmd.startinsert()
 
-		-- Force a second geometry sync after lazygit initializes its TUI
+		-- force a second geometry sync after lazygit initializes its TUI
 		vim.defer_fn(function()
 			if vim.api.nvim_win_is_valid(win) then
 				vim.api.nvim_win_set_config(win, get_float_opts())
