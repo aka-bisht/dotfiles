@@ -83,27 +83,6 @@ kmap("n", "<leader>gs", "<cmd>FzfLua git_status<CR>")
 
 -- lazygit
 kmap("n", "<leader>gl", function()
-	-- if inside tmux, use native tmux popup
-	if vim.env.TMUX then
-		vim.system({
-			"tmux",
-			"display-popup",
-			"-E",
-			"-w",
-			"90%",
-			"-h",
-			"90%",
-			"-d",
-			vim.fn.getcwd(),
-			"lazygit",
-		}, {}, function()
-			vim.schedule(function()
-				vim.cmd("checktime")
-			end)
-		end)
-		return
-	end
-	-- fallback: neovim floating window when running outside tmux
 	local function get_float_opts()
 		local width = math.floor(vim.o.columns * 0.9)
 		local height = math.floor((vim.o.lines - vim.o.cmdheight) * 0.9)
@@ -138,6 +117,7 @@ kmap("n", "<leader>gl", function()
 		if vim.api.nvim_buf_is_valid(buf) then
 			vim.api.nvim_buf_delete(buf, { force = true })
 		end
+		vim.cmd("checktime")
 	end
 
 	vim.api.nvim_create_autocmd("VimResized", {
@@ -178,5 +158,12 @@ kmap("n", "<leader>gl", function()
 		end
 
 		vim.cmd.startinsert()
-	end, 15)
+
+		-- Force a second geometry sync after lazygit initializes its TUI
+		vim.defer_fn(function()
+			if vim.api.nvim_win_is_valid(win) then
+				vim.api.nvim_win_set_config(win, get_float_opts())
+			end
+		end, 50)
+	end, 20)
 end, { desc = "Open lazygit" })
