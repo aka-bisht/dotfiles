@@ -47,7 +47,7 @@ eval "$(zoxide init zsh)"
 
 # zed resue window
 zed() {
-   command zed -r "$@"
+   command zed -e "$@"
 }
 
 # zed open new window

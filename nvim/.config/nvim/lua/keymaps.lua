@@ -42,7 +42,7 @@ kmap("i", "<S-Tab>", function()
 end, { expr = true })
 
 -- remove built-in gr* defaults
-for _, key in ipairs({ "grn", "gra", "gri", "grr", "grt" }) do
+for _, key in ipairs({ "grn", "gra", "gri", "grr", "grt", "grx" }) do
 	pcall(vim.keymap.del, "n", key)
 end
 pcall(vim.keymap.del, "x", "gra")
@@ -83,14 +83,35 @@ kmap("n", "<leader>gs", "<cmd>FzfLua git_status<CR>")
 
 -- lazygit
 kmap("n", "<leader>gl", function()
+	-- if inside tmux, use native tmux popup
+	if vim.env.TMUX then
+		vim.system({
+			"tmux",
+			"display-popup",
+			"-E",
+			"-w",
+			"90%",
+			"-h",
+			"90%",
+			"-d",
+			vim.fn.getcwd(),
+			"lazygit",
+		}, {}, function()
+			vim.schedule(function()
+				vim.cmd("checktime")
+			end)
+		end)
+		return
+	end
+	-- fallback: neovim floating window when running outside tmux
 	local function get_float_opts()
 		local width = math.floor(vim.o.columns * 0.9)
-		local height = math.floor(vim.o.lines * 0.9)
+		local height = math.floor((vim.o.lines - vim.o.cmdheight) * 0.9)
 		return {
 			relative = "editor",
 			width = width,
 			height = height,
-			row = math.floor((vim.o.lines - height) / 2),
+			row = math.floor(((vim.o.lines - vim.o.cmdheight) - height) / 2),
 			col = math.floor((vim.o.columns - width) / 2),
 		}
 	end
@@ -100,9 +121,27 @@ kmap("n", "<leader>gl", function()
 		style = "minimal",
 		border = "rounded",
 	})
-	local win = vim.api.nvim_open_win(buf, true, opts)
 
-	local resize_id = vim.api.nvim_create_autocmd("VimResized", {
+	local win = vim.api.nvim_open_win(buf, true, opts)
+	vim.wo[win].winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder"
+	vim.wo[win].wrap = false
+	vim.wo[win].signcolumn = "no"
+
+	local job_id
+	local augroup = vim.api.nvim_create_augroup("LazygitFloat_" .. buf, { clear = true })
+
+	local function cleanup()
+		pcall(vim.api.nvim_del_augroup_by_id, augroup)
+		if vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_win_close(win, true)
+		end
+		if vim.api.nvim_buf_is_valid(buf) then
+			vim.api.nvim_buf_delete(buf, { force = true })
+		end
+	end
+
+	vim.api.nvim_create_autocmd("VimResized", {
+		group = augroup,
 		callback = function()
 			if vim.api.nvim_win_is_valid(win) then
 				vim.api.nvim_win_set_config(win, get_float_opts())
@@ -110,17 +149,34 @@ kmap("n", "<leader>gl", function()
 		end,
 	})
 
-	vim.fn.jobstart("lazygit", {
-		term = true,
-		on_exit = function()
-			pcall(vim.api.nvim_del_autocmd, resize_id)
-			if vim.api.nvim_win_is_valid(win) then
-				vim.api.nvim_win_close(win, true)
-			end
-			if vim.api.nvim_buf_is_valid(buf) then
-				vim.api.nvim_buf_delete(buf, { force = true })
+	vim.api.nvim_create_autocmd("WinClosed", {
+		group = augroup,
+		pattern = tostring(win),
+		once = true,
+		callback = function()
+			if job_id and job_id > 0 then
+				vim.fn.jobstop(job_id)
 			end
 		end,
 	})
-	vim.cmd.startinsert()
-end)
+
+	vim.defer_fn(function()
+		if not vim.api.nvim_win_is_valid(win) then
+			return
+		end
+
+		job_id = vim.fn.jobstart({ "lazygit" }, {
+			term = true,
+			env = { COLORFGBG = "15;0" },
+			on_exit = cleanup,
+		})
+
+		if job_id <= 0 then
+			cleanup()
+			vim.notify("Failed to start lazygit", vim.log.levels.ERROR)
+			return
+		end
+
+		vim.cmd.startinsert()
+	end, 15)
+end, { desc = "Open lazygit" })

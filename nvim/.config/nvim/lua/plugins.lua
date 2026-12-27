@@ -163,9 +163,29 @@ require("fzf-lua").setup({
 -- ===
 
 require("oil").setup({
-	view_options = {
-		show_hidden = true,
-	},
+	default_file_explorer = true,
+	view_options = { show_hidden = true },
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "oil",
+	callback = function(args)
+		local buf = args.buf
+		local name = vim.api.nvim_buf_get_name(buf)
+
+		-- real oil buffers should keep filetype=oil.
+		if require("oil.util").parse_url(name) then
+			return
+		end
+
+		-- oil's async load leaked onto a normal file buffer.
+		local ft = vim.filetype.match({ buf = buf, filename = name }) or ""
+		vim.bo[buf].syntax = ""
+		vim.bo[buf].filetype = ft
+		if ft ~= "" then
+			pcall(vim.treesitter.start, buf)
+		end
+	end,
 })
 
 -- ===============
