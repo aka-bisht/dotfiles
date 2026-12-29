@@ -25,6 +25,11 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("VimResized", {
 	group = augroup,
 	callback = function()
+		local current_tab = vim.api.nvim_get_current_tabpage()
 		vim.cmd("tabdo wincmd =")
+		vim.api.nvim_set_current_tabpage(current_tab)
+		for _, win in ipairs(vim.api.nvim_list_wins()) do
+			vim.w[win].zoomed = false
+		end
 	end,
 })

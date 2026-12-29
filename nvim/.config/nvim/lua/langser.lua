@@ -23,7 +23,9 @@ vim.lsp.config("basedpyright", {
 	settings = {
 		basedpyright = {
 			analysis = {
-				ignore = { "*" },
+				typeCheckingMode = "standard",
+				diagnosticMode = "openFilesOnly",
+				exclude = { "**/node_modules", "**/.venv", "**/venv", "**/__pycache__" },
 			},
 		},
 	},

@@ -42,7 +42,13 @@ vim.o.winborder = "rounded"
 -- files, undo & clipboard
 -- =======================
 
-vim.o.clipboard = "unnamedplus"
+if vim.fn.executable("wl-copy") == 1 or vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1 then
+	vim.o.clipboard = "unnamedplus"
+elseif vim.env.SSH_TTY then
+	vim.g.clipboard = "osc52"
+	vim.o.clipboard = "unnamedplus"
+end
+
 vim.o.undofile = true
 vim.o.swapfile = false
 vim.o.autoread = true
@@ -53,17 +59,40 @@ vim.o.timeoutlen = 1000
 -- fuzzy-finder
 -- ============
 
-vim.o.wildmenu = true
 vim.o.wildmode = "longest:full,full"
 vim.o.wildoptions = "pum,fuzzy"
 
-vim.o.findfunc = function(cmdarg, _)
-	local cmd = { "fd", "--type", "f", "--color", "never", "--hidden", "--full-path", "--exclude", ".git" }
+local function find_files(cmdarg, cmdcomplete)
+	local cmd = {
+		"fd",
+		"--type",
+		"f",
+		"--color",
+		"never",
+		"--hidden",
+		"--full-path",
+		"--fixed-strings",
+		"--exclude",
+		".git",
+		"--max-results",
+		"5000",
+	}
 	if cmdarg ~= "" then
 		table.insert(cmd, cmdarg)
 	end
-	return vim.fn.systemlist(cmd)
+
+	local files = vim.fn.systemlist(cmd)
+	if vim.v.shell_error ~= 0 then
+		return {}
+	end
+	if cmdarg == "" or cmdcomplete then
+		return files
+	end
+	return vim.tbl_filter(function(file)
+		return file:find(cmdarg, 1, true) ~= nil
+	end, files)
 end
+vim.o.findfunc = find_files
 
 vim.o.grepprg = "rg --vimgrep --smart-case --hidden --glob '!.git'"
 vim.o.grepformat = "%f:%l:%c:%m"
