@@ -109,6 +109,8 @@ end)
 -- =======
 
 try("conform.setup", function()
+	local prettier = { "prettierd", "prettier", stop_after_first = true }
+
 	require("conform").setup({
 		format_on_save = {
 			timeout_ms = 500,
@@ -118,17 +120,17 @@ try("conform.setup", function()
 			lua = { "stylua" },
 			go = { "goimports", "gofumpt" },
 			python = { "ruff_fix", "ruff_format" },
-			javascript = { "prettierd" },
-			javascriptreact = { "prettierd" },
-			typescript = { "prettierd" },
-			typescriptreact = { "prettierd" },
-			html = { "prettierd" },
-			css = { "prettierd" },
-			scss = { "prettierd" },
-			json = { "prettierd" },
-			jsonc = { "prettierd" },
-			yaml = { "prettierd" },
-			markdown = { "prettierd" },
+			javascript = prettier,
+			javascriptreact = prettier,
+			typescript = prettier,
+			typescriptreact = prettier,
+			html = prettier,
+			css = prettier,
+			scss = prettier,
+			json = prettier,
+			jsonc = prettier,
+			yaml = prettier,
+			markdown = prettier,
 			sh = { "shfmt" },
 			bash = { "shfmt" },
 			toml = { "tombi" },
