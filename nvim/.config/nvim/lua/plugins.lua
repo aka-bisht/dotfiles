@@ -7,7 +7,7 @@ vim.pack.add({
 	"https://github.com/mellow-theme/mellow.nvim",
 	"https://github.com/meanderingprogrammer/render-markdown.nvim",
 	"https://github.com/mason-org/mason.nvim",
-	"https://github.com/stevearc/oil.nvim",
+	"https://github.com/nvim-mini/mini.files",
 	"https://github.com/nvim-treesitter/nvim-treesitter",
 	"https://github.com/stevearc/conform.nvim",
 	"https://github.com/nvim-mini/mini.icons",
@@ -186,88 +186,49 @@ try("fzf-lua.setup", function()
 	})
 end)
 
--- ===
--- oil
--- ===
+-- ==========
+-- mini.files
+-- ==========
 
-if
-	try("oil.setup", function()
-		require("oil").setup({
-			default_file_explorer = true,
-			view_options = { show_hidden = true },
+try("mini.files.setup", function()
+	local MiniFiles = require("mini.files")
+	local show_dotfiles = true
+
+	local toggle_dotfiles = function()
+		show_dotfiles = not show_dotfiles
+		MiniFiles.refresh({
+			content = {
+				filter = show_dotfiles and function()
+					return true
+				end or function(e)
+					return not vim.startswith(e.name, ".")
+				end,
+			},
 		})
-	end)
-then
-	local oil_util = require("oil.util")
-	local oil_config = require("oil.config")
-	local oil_guard_group = vim.api.nvim_create_augroup("UserOilLeakGuard", { clear = true })
-
-	local function undo_leaked_oil_state(buf)
-		for lhs, rhs in pairs(oil_config.keymaps) do
-			if rhs ~= false then
-				for _, mode in ipairs({ "n", "x", "o" }) do
-					pcall(vim.keymap.del, mode, lhs, { buffer = buf })
-				end
-			end
-		end
-
-		if vim.bo[buf].buftype ~= "acwrite" and vim.b[buf].EditorConfig_disable ~= 1 then
-			return
-		end
-
-		for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-			for opt, oil_value in pairs(oil_config.win_options) do
-				if vim.api.nvim_get_option_value(opt, { win = win }) == oil_value then
-					vim.api.nvim_set_option_value(
-						opt,
-						vim.api.nvim_get_option_value(opt, { scope = "global" }),
-						{ win = win }
-					)
-				end
-			end
-		end
-
-		vim.bo[buf].buftype = ""
-		vim.bo[buf].buflisted = true
-		vim.bo[buf].swapfile = vim.api.nvim_get_option_value("swapfile", { scope = "global" })
-		vim.bo[buf].bufhidden = vim.api.nvim_get_option_value("bufhidden", { scope = "global" })
-		vim.b[buf].EditorConfig_disable = nil
 	end
 
-	vim.api.nvim_create_autocmd("FileType", {
-		group = oil_guard_group,
-		pattern = "oil",
+	MiniFiles.setup({
+		mappings = {
+			close = "q",
+			go_in = "l",
+			go_in_plus = "<CR>",
+			go_out = "h",
+			go_out_plus = "-",
+			reveal_cwd = "",
+			synchronize = "<leader>w",
+			show_help = "g?",
+		},
+		options = { use_as_default_explorer = true },
+		windows = { preview = true },
+	})
+
+	vim.api.nvim_create_autocmd("User", {
+		pattern = "MiniFilesBufferCreate",
 		callback = function(args)
-			local buf = args.buf
-			if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then
-				return
-			end
-
-			local name = vim.api.nvim_buf_get_name(buf)
-			if name == "" then
-				return
-			end
-
-			local scheme = oil_util.parse_url(name)
-			if scheme and (oil_config.adapters[scheme] or oil_config.adapter_aliases[scheme]) then
-				return
-			end
-
-			local ft = vim.filetype.match({ buf = buf, filename = name }) or ""
-			if ft == "oil" then
-				return
-			end
-
-			undo_leaked_oil_state(buf)
-			if ft == "" then
-				vim.bo[buf].syntax = ""
-				vim.bo[buf].filetype = ""
-			else
-				vim.bo[buf].filetype = ft
-			end
+			vim.keymap.set("n", "g.", toggle_dotfiles, { buffer = args.data.buf_id, desc = "Toggle dotfiles" })
 		end,
 	})
-end
+end)
 
 -- ===============
 -- render-markdown

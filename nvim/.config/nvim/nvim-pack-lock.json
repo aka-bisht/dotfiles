@@ -20,6 +20,10 @@
       "rev": "6273b7f0ddf6ac2b75021b3bc0bd8b3305cfeef1",
       "src": "https://github.com/mellow-theme/mellow.nvim"
     },
+    "mini.files": {
+      "rev": "052452ba73af2d4b20d43788ea7c30c99f74f9ad",
+      "src": "https://github.com/nvim-mini/mini.files"
+    },
     "mini.icons": {
       "rev": "a1cd71362cf7dbb60dd9cdcfbd3cda9665b2b4a4",
       "src": "https://github.com/nvim-mini/mini.icons"
@@ -39,10 +43,6 @@
     "nvim-treesitter-textobjects": {
       "rev": "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects"
-    },
-    "oil.nvim": {
-      "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
-      "src": "https://github.com/stevearc/oil.nvim"
     },
     "render-markdown.nvim": {
       "rev": "980585a14875971b375d7736e1ac35152834fce0",

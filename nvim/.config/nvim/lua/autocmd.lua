@@ -33,3 +33,14 @@ vim.api.nvim_create_autocmd("VimResized", {
 		end
 	end,
 })
+
+-- keep directory buffers out of :bnext / :bprevious
+vim.api.nvim_create_autocmd("BufEnter", {
+	group = augroup,
+	callback = function(args)
+		local name = vim.api.nvim_buf_get_name(args.buf)
+		if name ~= "" and vim.fn.isdirectory(name) == 1 then
+			vim.bo[args.buf].buflisted = false
+		end
+	end,
+})
