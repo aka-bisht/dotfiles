@@ -5,6 +5,9 @@
     "left_padding": 0.20,
     "right_padding": 0.20,
   },
+  "indent_guides": {
+    "enabled": false
+  },
   "restore_on_startup": "empty_tab",
   "debugger":{
   "default_height": 420
