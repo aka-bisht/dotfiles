@@ -1,5 +1,6 @@
 [tools]
 go = "latest"
+"go:mvdan.cc/gofumpt" = "latest"
 node = "lts"
 "npm:typescript" = "latest"
 
