@@ -7,9 +7,11 @@ vim.pack.add({
 	"https://github.com/mellow-theme/mellow.nvim",
 	"https://github.com/meanderingprogrammer/render-markdown.nvim",
 	"https://github.com/mason-org/mason.nvim",
+	"https://github.com/folke/sidekick.nvim",
 	"https://github.com/nvim-mini/mini.files",
 	"https://github.com/nvim-treesitter/nvim-treesitter",
 	"https://github.com/stevearc/conform.nvim",
+	"https://github.com/nvim-mini/mini.pairs",
 	"https://github.com/nvim-mini/mini.icons",
 	"https://github.com/lewis6991/gitsigns.nvim",
 	"https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
@@ -118,7 +120,7 @@ try("conform.setup", function()
 		},
 		formatters_by_ft = {
 			lua = { "stylua" },
-			go = { "goimports", "gofumpt" },
+			go = { "goimports", "gofmt" },
 			python = { "ruff_fix", "ruff_format" },
 			javascript = prettier,
 			javascriptreact = prettier,
@@ -134,6 +136,9 @@ try("conform.setup", function()
 			sh = { "shfmt" },
 			bash = { "shfmt" },
 			toml = { "tombi" },
+			sql = { "sqruff" },
+			graphql = prettier,
+			proto = { "buf" },
 		},
 	})
 end)
@@ -245,4 +250,39 @@ try("render-markdown.setup", function()
 			border = "thin",
 		},
 	})
+end)
+
+-- ==========
+-- mini.pairs
+-- ==========
+
+try("mini.pairs.setup", function()
+	require("mini.pairs").setup()
+end)
+
+-- ========
+-- sidekick
+-- ========
+
+try("sidekick.setup", function()
+	require("sidekick").setup({
+		nes = { enabled = false }, -- disable copilot next edit suggestions
+		cli = {
+			picker = "fzf-lua",
+			tools = {
+				crush = { cmd = { "crush" } },
+			},
+		},
+	})
+	vim.keymap.set({ "n", "t" }, "<leader>ac", function()
+		require("sidekick.cli").toggle({ name = "crush", focus = true })
+	end, { desc = "Toggle Crush CLI" })
+
+	vim.keymap.set("n", "<leader>ad", function()
+		require("sidekick.cli").prompt({ prompt = "diagnostics" })
+	end, { desc = "Send file LSP diagnostics to Crush" })
+
+	vim.keymap.set({ "n", "x" }, "<leader>ap", function()
+		require("sidekick.cli").prompt()
+	end, { desc = "Sidekick prompt picker" })
 end)

@@ -1,12 +1,16 @@
 local augroup = vim.api.nvim_create_augroup("UserAutocmds", { clear = true })
 
--- disable lsp semantic tokens globally
+-- disable lsp semantic tokens globally & enable native lsp completion
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = augroup,
 	callback = function(args)
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
-		if client then
-			client.server_capabilities.semanticTokensProvider = nil
+		if not client then
+			return
+		end
+		client.server_capabilities.semanticTokensProvider = nil
+		if client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
 		end
 	end,
 })
@@ -41,6 +45,16 @@ vim.api.nvim_create_autocmd("BufEnter", {
 		local name = vim.api.nvim_buf_get_name(args.buf)
 		if name ~= "" and vim.fn.isdirectory(name) == 1 then
 			vim.bo[args.buf].buflisted = false
+		end
+	end,
+})
+
+-- auto-reload buffers modified outside neovim (e.g. crush, gofumpt)
+vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+	group = augroup,
+	callback = function()
+		if vim.o.buftype ~= "nofile" then
+			vim.cmd("checktime")
 		end
 	end,
 })

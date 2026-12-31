@@ -101,8 +101,7 @@ vim.o.grepformat = "%f:%l:%c:%m"
 -- autocomplete & diagnostic
 -- =========================
 
-vim.o.completeopt = "menu,menuone,noselect,fuzzy"
-vim.o.autocomplete = true
+vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
 vim.o.pumheight = 10
 vim.diagnostic.config({
 	virtual_text = {
