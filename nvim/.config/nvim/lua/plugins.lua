@@ -8,6 +8,7 @@ vim.pack.add({
 	"https://github.com/meanderingprogrammer/render-markdown.nvim",
 	"https://github.com/mason-org/mason.nvim",
 	"https://github.com/folke/sidekick.nvim",
+	"https://github.com/folke/which-key.nvim",
 	"https://github.com/nvim-mini/mini.files",
 	"https://github.com/nvim-treesitter/nvim-treesitter",
 	"https://github.com/stevearc/conform.nvim",
@@ -269,20 +270,96 @@ try("sidekick.setup", function()
 		nes = { enabled = false }, -- disable copilot next edit suggestions
 		cli = {
 			picker = "fzf-lua",
-			tools = {
-				crush = { cmd = { "crush" } },
+			mux = {
+				backend = "tmux",
+				enabled = true,
 			},
 		},
 	})
-	vim.keymap.set({ "n", "t" }, "<leader>ac", function()
+
+	-- toggle crush
+	vim.keymap.set("n", "<leader>ac", function()
 		require("sidekick.cli").toggle({ name = "crush", focus = true })
 	end, { desc = "Toggle Crush CLI" })
 
+	-- kills tmux window/sessions
+	vim.keymap.set("n", "<leader>ax", function()
+		local State = require("sidekick.cli.state")
+		local Session = require("sidekick.cli.session")
+		local states = State.get({ name = "crush" })
+		local s = states[1]
+		local mux_session = (s and s.session and s.session.mux_session) or Session.sid({ tool = "crush" })
+
+		require("sidekick.cli").close({ name = "crush" })
+		if mux_session then
+			vim.fn.system({ "tmux", "kill-session", "-t", mux_session })
+			vim.notify("Killed Crush session: " .. mux_session)
+		end
+	end, { desc = "Kill Crush tmux session" })
+
+	-- send current context (cursor position in normal mode, selection in visual mode)
+	vim.keymap.set({ "n", "x" }, "<leader>at", function()
+		require("sidekick.cli").send({ msg = "{this}" })
+	end, { desc = "Send this to Crush" })
+
+	-- send current file lsp diagnostics
 	vim.keymap.set("n", "<leader>ad", function()
 		require("sidekick.cli").prompt({ prompt = "diagnostics" })
-	end, { desc = "Send file LSP diagnostics to Crush" })
+	end, { desc = "Send file diagnostics to Crush" })
 
+	-- open prompt picker (explain, fix, review, tests, etc.)
 	vim.keymap.set({ "n", "x" }, "<leader>ap", function()
 		require("sidekick.cli").prompt()
 	end, { desc = "Sidekick prompt picker" })
+end)
+
+-- =========
+-- which-key
+-- =========
+
+try("which-key.setup", function()
+	local wk = require("which-key")
+	wk.setup({
+		preset = "helix",
+		delay = 250,
+		win = {
+			border = "rounded",
+		},
+	})
+
+	wk.add({
+		-- leader groups
+		{ "<leader>a", group = "ai (crush)", icon = { icon = " ", color = "cyan" } },
+		{ "<leader>f", group = "find (fzf)", icon = { icon = " ", color = "blue" } },
+		{ "<leader>g", group = "git", icon = { icon = " ", color = "orange" } },
+		{ "<leader>h", group = "git hunks", mode = { "n", "x" }, icon = { icon = " ", color = "green" } },
+		{ "<leader>l", group = "lsp", icon = { icon = " ", color = "purple" } },
+		{ "<leader>m", group = "markdown", icon = { icon = " ", color = "yellow" } },
+		{ "<leader>w", group = "window", icon = { icon = " ", color = "azure" } },
+
+		-- descriptions for your existing keymaps.lua entries
+		{ "<leader>u", desc = "Toggle Undotree" },
+		{ "<leader>mr", desc = "Toggle RenderMarkdown" },
+		{ "<leader>w=", desc = "Equalize splits" },
+		{ "<leader>wm", desc = "Toggle split zoom" },
+		{ "<leader>ff", desc = "Find files" },
+		{ "<leader>fg", desc = "Live grep" },
+		{ "<leader>fb", desc = "Find buffers" },
+		{ "<leader>fd", desc = "Document diagnostics" },
+		{ "<leader>li", desc = "LSP implementations" },
+		{ "<leader>lt", desc = "LSP type definitions" },
+		{ "<leader>rn", desc = "LSP rename" },
+		{ "<leader>ca", desc = "LSP code action", mode = { "n", "x" } },
+		{ "<leader>hs", desc = "Stage hunk", mode = { "n", "x" } },
+		{ "<leader>hr", desc = "Reset hunk", mode = { "n", "x" } },
+		{ "<leader>hp", desc = "Preview hunk" },
+		{ "<leader>hb", desc = "Blame line" },
+		{ "<leader>hd", desc = "Diff this" },
+		{ "<leader>gs", desc = "Git status (fzf)" },
+		{ "<leader>gl", desc = "Open lazygit" },
+		{ "gd", desc = "LSP definitions" },
+		{ "gr", desc = "LSP references" },
+		{ "]c", desc = "Next git hunk" },
+		{ "[c", desc = "Previous git hunk" },
+	})
 end)
