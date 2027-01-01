@@ -282,46 +282,41 @@ try("sidekick.setup", function()
 		require("sidekick.cli").toggle({ name = "crush", focus = true })
 	end, { desc = "Toggle Crush CLI" })
 
-	-- safely kill only sidekick-managed crush tmux sessions
+	-- safely kill the current project's sidekick crush tmux session
 	vim.keymap.set("n", "<leader>ax", function()
-		require("sidekick.cli").close({ name = "crush" })
-
-		local sessions = vim.fn.systemlist({ "tmux", "list-sessions", "-F", "#{session_name}" })
-		if vim.v.shell_error ~= 0 then
-			vim.notify("No tmux server running", vim.log.levels.INFO)
-			return
-		end
-
-		local killed = 0
-		for _, name in ipairs(sessions) do
-			if name:match("^crush%s") then
-				vim.fn.system({ "tmux", "kill-session", "-t", name })
-				if vim.v.shell_error == 0 then
-					killed = killed + 1
-				end
-			end
-		end
-
-		if killed > 0 then
-			vim.notify(("Killed %d Crush tmux session(s)"):format(killed))
-		else
-			vim.notify("No Crush tmux sessions to kill", vim.log.levels.INFO)
-		end
+		local target = require("sidekick.cli.session").sid({ tool = "crush" })
+		require("sidekick.cli").close({ name = "crush", all = true })
+		vim.schedule(function()
+			vim.fn.system({ "tmux", "kill-session", "-t", "=" .. target })
+			vim.notify(
+				vim.v.shell_error == 0 and ("Killed %s"):format(target) or "No Crush tmux session for this project",
+				vim.log.levels.INFO
+			)
+		end)
 	end, { desc = "Kill Crush tmux session" })
 
-	-- send current context (cursor position in normal mode, selection in visual mode)
-	vim.keymap.set({ "n", "x" }, "<leader>at", function()
-		require("sidekick.cli").send({ msg = "{this}" })
+	-- send current cursor position in normal mode, selection in visual mode
+	vim.keymap.set("n", "<leader>at", function()
+		require("sidekick.cli").send({ msg = "{this}", filter = { name = "crush" } })
 	end, { desc = "Send this to Crush" })
+	vim.keymap.set("x", "<leader>at", function()
+		require("sidekick.cli").send({ msg = "{selection}", filter = { name = "crush" } })
+	end, { desc = "Send selection to Crush" })
 
 	-- send current file lsp diagnostics
 	vim.keymap.set("n", "<leader>ad", function()
-		require("sidekick.cli").prompt({ prompt = "diagnostics" })
+		require("sidekick.cli").send({ prompt = "diagnostics", filter = { name = "crush" } })
 	end, { desc = "Send file diagnostics to Crush" })
 
 	-- open prompt picker (explain, fix, review, tests, etc.)
 	vim.keymap.set({ "n", "x" }, "<leader>ap", function()
-		require("sidekick.cli").prompt()
+		require("sidekick.cli").prompt({
+			cb = function(_, text)
+				if text then
+					require("sidekick.cli").send({ text = text, filter = { name = "crush" } })
+				end
+			end,
+		})
 	end, { desc = "Sidekick prompt picker" })
 end)
 
