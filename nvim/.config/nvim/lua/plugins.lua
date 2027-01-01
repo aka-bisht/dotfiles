@@ -282,18 +282,30 @@ try("sidekick.setup", function()
 		require("sidekick.cli").toggle({ name = "crush", focus = true })
 	end, { desc = "Toggle Crush CLI" })
 
-	-- kills tmux window/sessions
+	-- safely kill only sidekick-managed crush tmux sessions
 	vim.keymap.set("n", "<leader>ax", function()
-		local State = require("sidekick.cli.state")
-		local Session = require("sidekick.cli.session")
-		local states = State.get({ name = "crush" })
-		local s = states[1]
-		local mux_session = (s and s.session and s.session.mux_session) or Session.sid({ tool = "crush" })
-
 		require("sidekick.cli").close({ name = "crush" })
-		if mux_session then
-			vim.fn.system({ "tmux", "kill-session", "-t", mux_session })
-			vim.notify("Killed Crush session: " .. mux_session)
+
+		local sessions = vim.fn.systemlist({ "tmux", "list-sessions", "-F", "#{session_name}" })
+		if vim.v.shell_error ~= 0 then
+			vim.notify("No tmux server running", vim.log.levels.INFO)
+			return
+		end
+
+		local killed = 0
+		for _, name in ipairs(sessions) do
+			if name:match("^crush%s") then
+				vim.fn.system({ "tmux", "kill-session", "-t", name })
+				if vim.v.shell_error == 0 then
+					killed = killed + 1
+				end
+			end
+		end
+
+		if killed > 0 then
+			vim.notify(("Killed %d Crush tmux session(s)"):format(killed))
+		else
+			vim.notify("No Crush tmux sessions to kill", vim.log.levels.INFO)
 		end
 	end, { desc = "Kill Crush tmux session" })
 

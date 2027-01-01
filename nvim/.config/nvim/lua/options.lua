@@ -10,6 +10,7 @@ vim.o.cursorline = true
 vim.o.sidescrolloff = 8
 vim.o.wrap = false
 vim.o.termguicolors = true
+vim.o.mouse = "a"
 
 -- ==================
 -- indentation & tabs
@@ -70,6 +71,7 @@ local function find_files(cmdarg, cmdcomplete)
 		"--color",
 		"never",
 		"--hidden",
+		"--follow",
 		"--full-path",
 		"--fixed-strings",
 		"--exclude",
@@ -78,6 +80,7 @@ local function find_files(cmdarg, cmdcomplete)
 		"5000",
 	}
 	if cmdarg ~= "" then
+		table.insert(cmd, "--")
 		table.insert(cmd, cmdarg)
 	end
 

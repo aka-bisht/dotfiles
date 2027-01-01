@@ -8,7 +8,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		if not client then
 			return
 		end
-		client.server_capabilities.semanticTokensProvider = nil
+		vim.lsp.semantic_tokens.enable(false, { bufnr = args.buf })
 		if client:supports_method("textDocument/completion") then
 			vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
 		end
