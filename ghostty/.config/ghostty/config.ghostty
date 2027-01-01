@@ -1,7 +1,8 @@
 cursor-style-blink = true
 theme = Mellow
-shell-integration-features = no-cursor,ssh-env,ssh-terminfo
+command = tmux new-session -A -s default
 window-theme = ghostty
+shell-integration-features = no-cursor,ssh-env,ssh-terminfo
 keybind = ctrl+shift+j=unbind
 cursor-style = block
 font-family = "JetBrainsMonoNL Nerd Font"
